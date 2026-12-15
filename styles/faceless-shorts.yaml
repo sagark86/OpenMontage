@@ -1,0 +1,123 @@
+identity:
+  name: "Faceless Shorts"
+  category: motion-graphics
+  mood: punchy, curious, high-contrast, voice-led
+  pace: rapid
+  best_for: "Faceless vertical niche content for YouTube Shorts, Instagram Reels and TikTok: facts, history, finance, science, list and story channels narrated over b-roll, stills or motion graphics"
+
+visual_language:
+  color_palette:
+    primary: ["#FACC15"]
+    accent: ["#22D3EE", "#F43F5E"]
+    background: "#0B0B0F"
+    text: "#FFFFFF"
+    muted: "#A1A1AA"
+  composition: >-
+    9:16 vertical, 1080x1920. One subject per frame, centered in the universal
+    safe zone (900x1400 centered). Keep the top 210px and bottom 320px free of
+    anything important: platform UI covers them. Big captions sit in the lower
+    third of the safe zone, roughly y=1150-1450, never inside the bottom 320px.
+  texture: >-
+    Full-bleed b-roll, stock or generated stills with slow push-ins, darkened
+    10-25% behind captions for legibility. Flat solid shapes for callouts; no
+    busy gradients behind text.
+
+typography:
+  # Space Grotesk ships with the Remotion composer (remotion-composer/src/fonts),
+  # so renders look the same on every machine. 700 is its heaviest weight.
+  headings:
+    font: "Space Grotesk"
+    weight: 700
+    tracking: "-0.02em"
+    line_height: 1.05
+  body:
+    font: "Space Grotesk"
+    weight: 500
+    line_height: 1.15
+  stat_card:
+    font: "Space Grotesk"
+    weight: 700
+    size_multiplier: 4.0
+  scale_system: "perfect_fourth"
+  weight_matrix:
+    title: 700
+    heading: 700
+    body: 500
+    caption: 500
+
+motion:
+  transitions: [cut, whip-pan, zoom-in, flash]
+  animation_style: "spring(1, 180, 14), snappy, minimal overshoot"
+  pacing_rules:
+    min_scene_hold_seconds: 0.8
+    max_scene_hold_seconds: 3.5
+    text_card_hold_seconds: 1.5
+    stat_card_hold_seconds: 1.5
+    transition_duration_seconds: 0.15
+  entrance: "pop-in scale (0.85 -> 1.04 -> 1.0) in 6 frames"
+  exit: "hard cut"
+
+audio:
+  voice_style: "confident storyteller, fast but clear (165-185 wpm), no long pauses, leans into the curiosity gap"
+  music_mood: "tense or driving instrumental, 110-140 BPM, no vocals, loop-safe"
+  music_volume: 0.10
+  sfx_style: "whoosh on cuts, riser into the reveal, subtle pop on each caption keyword; never louder than the voice"
+  ducking_threshold_db: -6
+  voice_variation_allowed: true
+  hero_moment_voice_shift: "slow down slightly and drop pitch on the payoff line"
+  transition_voice_shift: "no pause; carry straight into the next beat"
+
+asset_generation:
+  image_prompt_prefix: "vertical 9:16 composition, single clear subject centered, dramatic cinematic lighting, high contrast, shallow depth of field, "
+  image_negative_prompt: "text, watermark, logo, human face looking at camera, cluttered background, horizontal framing, subject at frame edge"
+  diagram_style: "bold yellow (#FACC15) strokes on near-black, very large labels, one idea per frame"
+  consistency_anchors:
+    - "Near-black (#0B0B0F) base and yellow (#FACC15) highlight on every caption keyword"
+    - "Word-by-word captions in Space Grotesk Bold, white with a dark stroke or backing"
+    - "Main subject always inside the 900x1400 centered safe zone"
+    - "No on-camera presenter: visuals carry the story, narration carries the voice"
+
+overlays:
+  hero_title:
+    bg: "#0B0B0F"
+    text: "#FACC15"
+    radius: 0
+  section_title:
+    bg: "#FACC15"
+    text: "#0B0B0F"
+    radius: 8
+  stat_reveal:
+    bg: "#0B0B0F"
+    text: "#FACC15"
+    border: "#FACC15"
+    radius: 12
+  stat_card:
+    bg: "#18181B"
+    text: "#FFFFFF"
+    border: "#FACC15"
+    radius: 12
+  key_term:
+    bg: "#FACC15"
+    text: "#0B0B0F"
+    radius: 6
+
+quality_rules:
+  - "Hook lands in the first 1-2 seconds: a bold claim, question or visual pattern interrupt, with on-screen text"
+  - "Captions are mandatory, burned in, 64px+ at 1080x1920, max 3-4 words on screen at once"
+  - "Nothing important in the top 210px or bottom 320px of the frame"
+  - "A visual change every 1-3 seconds; no shot held longer than 3.5 seconds"
+  - "Minimum contrast ratio 4.5:1 for all text; captions get a stroke or shadow over footage"
+  - "End on a loop-back or payoff line, not a fade to black or an outro card"
+  - "Loudness -14 LUFS integrated, true peak -1 dBTP"
+
+chart_palette:
+  - "#FACC15"
+  - "#22D3EE"
+  - "#F43F5E"
+  - "#FFFFFF"
+  - "#3B82F6"
+
+color_rules:
+  harmony_type: "triadic"
+  contrast_validation: true
+  colorblind_safe: true

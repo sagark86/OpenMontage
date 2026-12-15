@@ -646,6 +646,7 @@ Tool rules:
 | `clean-professional` | Corporate, educational, SaaS |
 | `premium-minimalist` | Investor updates, expert explainers, product narratives |
 | `flat-motion-graphics` | Social media, TikTok, startups |
+| `faceless-shorts` | Faceless vertical niche Shorts/Reels/TikTok; read `skills/creative/faceless-shorts.md` |
 | `minimalist-diagram` | Technical deep-dives, architecture |
 | `anime-ghibli` | Narrative animations, nature-themed stories, emotional storytelling, fantasy visuals |
 | `ink-sketch` (Ink Theater) | Hand-drawn ink-on-white doodle animation; a character that draws itself, walks, dances; contraption explainers. **Style id, not a YAML playbook** — there is no `styles/ink-sketch.yaml`; route through `skills/creative/ink-theater.md` |
