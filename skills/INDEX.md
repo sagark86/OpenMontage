@@ -135,6 +135,7 @@ Pipeline type skills provide production guidance for specific video formats, ind
 | Skill | File | When to Use |
 |-------|------|-------------|
 | Short-Form | `creative/short-form.md` | TikTok, Reels, Shorts â€" vertical 9:16, under 60s |
+| Faceless Shorts | `creative/faceless-shorts.md` | Faceless, narration-led vertical niche videos: pipeline, `faceless-shorts` playbook, vertical profile, caption placement |
 | Long-Form | `creative/long-form.md` | YouTube 10+ min â€" chapters, retention, end screens |
 | Screen Recording | `creative/screen-recording.md` | Code walkthroughs, tutorials, software demos |
 | Animation Pipeline | `creative/animation-pipeline.md` | Motion graphics, easing, transitions, composition |
@@ -317,6 +318,7 @@ Style playbooks (`styles/*.yaml`) define visual language, typography, motion, au
 | `clean-professional` | motion-graphics | polished, trustworthy | Corporate, educational, SaaS |
 | `premium-minimalist` | minimalist | calm, editorial | Investor updates, expert explainers, product narratives |
 | `flat-motion-graphics` | motion-graphics | energetic, bold | Social media, TikTok, startups |
+| `faceless-shorts` | motion-graphics | punchy, high-contrast, voice-led | Faceless vertical niche Shorts/Reels/TikTok narrated over b-roll or stills (see `creative/faceless-shorts.md`) |
 | `minimalist-diagram` | whiteboard | focused, technical | Technical deep-dives, architecture |
 | `anime-ghibli` | custom | warm, whimsical, contemplative | Narrative animations, nature-themed stories, emotional storytelling, fantasy visuals |
 

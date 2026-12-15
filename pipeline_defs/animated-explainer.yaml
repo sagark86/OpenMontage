@@ -56,6 +56,7 @@ compatible_playbooks:
     - flat-motion-graphics
   also_works:
     - minimalist-diagram
+    - faceless-shorts
   custom_allowed: true
 
 stages:

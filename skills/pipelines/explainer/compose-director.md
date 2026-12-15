@@ -144,16 +144,17 @@ For audio:
 
 ### Step 3: Determine Output Profile
 
-Read the target platform from the brief artifact. Map to a media profile:
+Resolve the profile with `profile_for_brief(brief)` from `lib/media_profiles.py`. It uses `brief.output_profile` when set, a vertical profile when `brief.style` is `faceless-shorts`, and otherwise the platform default:
 
 | Platform | Profile | Resolution | Notes |
 |----------|---------|-----------|-------|
 | YouTube | `youtube_landscape` | 1920x1080 | Default for most explainers |
-| TikTok/Reels | `tiktok` | 1080x1920 | Vertical, needs reframing |
-| Twitter/X | `twitter_landscape` | 1280x720 | Shorter format |
+| YouTube Shorts | `youtube_shorts` | 1080x1920 | Vertical, max 180s. Needs `output_profile: youtube_shorts` |
+| Instagram Reels | `instagram_reels` | 1080x1920 | Vertical, max 180s |
+| TikTok | `tiktok` | 1080x1920 | Vertical |
 | LinkedIn | `linkedin` | 1920x1080 | Professional context |
 
-Get the exact encoding parameters via `ffmpeg_output_args(get_profile(name))`.
+Get the exact encoding parameters via `ffmpeg_output_args(get_profile(name))`. For vertical output, also raise the captions out of the platform UI; see `skills/creative/faceless-shorts.md`.
 
 ### Step 4: Render Video
 

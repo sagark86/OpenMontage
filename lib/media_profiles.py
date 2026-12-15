@@ -62,9 +62,9 @@ YOUTUBE_SHORTS = MediaProfile(
     width=1080, height=1920,
     aspect_ratio=AspectRatio.PORTRAIT_9_16,
     fps=30, codec="libx264", audio_codec="aac", crf=20,
-    max_duration_seconds=60,
+    max_duration_seconds=180,
     caption_format="srt",
-    notes="YouTube Shorts (max 60s, vertical)",
+    notes="YouTube Shorts (max 3 min since Oct 2024, vertical)",
 )
 
 INSTAGRAM_REELS = MediaProfile(
@@ -73,9 +73,9 @@ INSTAGRAM_REELS = MediaProfile(
     aspect_ratio=AspectRatio.PORTRAIT_9_16,
     fps=30, codec="libx264", audio_codec="aac", crf=20,
     max_file_size_mb=250,
-    max_duration_seconds=90,
+    max_duration_seconds=180,
     caption_format="srt",
-    notes="Instagram Reels (max 90s, vertical)",
+    notes="Instagram Reels (max 3 min since Jan 2025, vertical)",
 )
 
 INSTAGRAM_FEED = MediaProfile(
@@ -145,6 +145,46 @@ def get_profile(name: str) -> MediaProfile:
         available = ", ".join(ALL_PROFILES.keys())
         raise ValueError(f"Unknown profile {name!r}. Available: {available}")
     return ALL_PROFILES[name]
+
+
+# Default profile for each brief `target_platform` when the brief does not
+# name an `output_profile`. YouTube defaults to landscape; a Shorts brief must
+# say `output_profile: youtube_shorts` (or use the faceless-shorts playbook).
+PLATFORM_DEFAULT_PROFILES: dict[str, str] = {
+    "youtube": YOUTUBE_LANDSCAPE.name,
+    "instagram": INSTAGRAM_REELS.name,
+    "tiktok": TIKTOK.name,
+    "linkedin": LINKEDIN.name,
+    "generic": GENERIC_HD.name,
+}
+
+# Playbooks that only make sense in a vertical frame. A brief that uses one of
+# these on YouTube gets Shorts rather than the landscape default.
+VERTICAL_PLAYBOOKS: frozenset[str] = frozenset({"faceless-shorts"})
+
+PLATFORM_VERTICAL_PROFILES: dict[str, str] = {
+    "youtube": YOUTUBE_SHORTS.name,
+    "instagram": INSTAGRAM_REELS.name,
+    "tiktok": TIKTOK.name,
+    "generic": YOUTUBE_SHORTS.name,
+}
+
+
+def profile_for_brief(brief: dict) -> MediaProfile:
+    """Pick the render profile for a brief artifact.
+
+    Priority: an explicit ``output_profile``; then a vertical default when the
+    brief's ``style`` is a vertical-only playbook; then the platform default.
+    """
+    explicit = brief.get("output_profile")
+    if explicit:
+        return get_profile(explicit)
+
+    platform = brief.get("target_platform") or "generic"
+    if brief.get("style") in VERTICAL_PLAYBOOKS and platform in PLATFORM_VERTICAL_PROFILES:
+        return get_profile(PLATFORM_VERTICAL_PROFILES[platform])
+
+    return get_profile(PLATFORM_DEFAULT_PROFILES.get(platform, GENERIC_HD.name))
 
 
 def get_profiles_for_platform(platform: str) -> list[MediaProfile]:
