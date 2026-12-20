@@ -317,6 +317,26 @@ Run at **compose** and **publish** stages. Ensures the agent reviewed the actual
 2. If `final_review.status` is not `pass`: **CRITICAL** — "Cannot publish with a non-passing self-review"
 3. If `final_review.issues_found` is non-empty and `recommended_action` is not `present_to_user`: **SUGGESTION** — "Self-review found issues; verify they were resolved before publishing"
 
+## YouTube Monetization Review
+
+Run when the target is a YouTube channel in, or applying to, the YouTube Partner Program. The rules live in `skills/meta/youtube-monetization-guardrails.md` (G1-G7).
+
+### At proposal / idea stage:
+1. Each concept says in `why_this_works` what is new about this episode. If missing, or if it repeats a recent episode of the same series: **CRITICAL** (G1).
+2. Any concept built on other creators' content without the user's rights and substantial commentary: **CRITICAL** (G2).
+3. Any AI narrator or avatar presented as a human expert on health, legal, financial or political topics: **CRITICAL** (G4).
+
+### At assets stage:
+1. Any asset without provider, URL and a license that allows commercial use: **CRITICAL** (G7).
+2. Realistic AI-generated visuals or audio that are not identifiable in the `asset_manifest`: **SUGGESTION** — the publish check needs them to decide the "AI use" disclosure (G3).
+
+### At publish stage:
+1. `monetization_check` is missing from `publish_log.metadata` (or from `final_review.metadata` when the pipeline has no publish stage): **CRITICAL**.
+2. `monetization_check.status` is `fail` and the export was presented as ready: **CRITICAL**.
+3. `upload_instructions` does not say whether "AI use" is Yes or No: **CRITICAL** (G3).
+4. Title or thumbnail promises something the video does not deliver: **CRITICAL** (G5).
+5. Any `warn` check not explained to the user: **SUGGESTION** (G6).
+
 ## Composition Authoring Mode Review
 
 The templated→atelier inversion (`AGENT_GUIDE.md` → "Composition Authoring Mode" + `skills/meta/bespoke-composition.md`) is governance, not a suggestion. The reviewer is the enforcement point: without these checks, the next agent quietly defaults back to the stock cut-schema and every video starts looking the same again.
