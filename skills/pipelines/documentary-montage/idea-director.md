@@ -215,6 +215,10 @@ open for the scene director to decide per slot.
 - Skipping the end-tag because "the images speak for themselves". They
   don't — the end-tag is the thesis. Propose one every time.
 
+## YouTube Monetization Guardrails (Binding when the target is YouTube)
+
+If the video is going to a YouTube channel that is in, or applying to, the YouTube Partner Program, read `skills/meta/youtube-monetization-guardrails.md` before pitching concepts. Each concept must say in its `why_this_works` what is new about this episode, in one line, and must not be a template copy of the channel's recent episodes (G1), a repost of others' content (G2), or an AI persona posing as a human expert on health, legal, financial or political topics (G4). Drop or rework any concept that would fail those.
+
 ---
 
 ## Gate Reminder (Binding)

@@ -241,6 +241,16 @@ music_library/
 
 If the folder has tracks, the proposal and asset stages should present them as options alongside generated music. See the proposal-director and asset-director skills for details.
 
+## YouTube Monetization Guardrails (Binding)
+
+When a video is going to a YouTube channel that is in, or applying to, the YouTube Partner Program (long-form or Shorts, faceless or not), read [`skills/meta/youtube-monetization-guardrails.md`](skills/meta/youtube-monetization-guardrails.md) and apply it at three points:
+
+1. **Idea / proposal**: drop concepts that are template copies of the channel's recent episodes, reposts of others' content, or AI personas posing as human experts on health, legal, financial or political topics.
+2. **Assets / edit**: every asset has provenance and a commercial license; realistic AI content is tracked for disclosure.
+3. **Publish** (or after `final_review` in pipelines without a publish stage): run the Pre-Publish Checklist, record `monetization_check`, and tell the user whether YouTube Studio's "AI use" setting must be Yes or No. A `fail` blocks presenting the video as ready.
+
+Never plan or suggest buying views, subscribers or engagement, and never claim a video "will be monetized"; YouTube decides that.
+
 ## Available Pipelines
 
 | Pipeline | Best For | Stability |

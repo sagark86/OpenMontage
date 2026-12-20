@@ -79,6 +79,10 @@ For developer or product-demo content, also package:
 - Using the same caption for YouTube, LinkedIn, and short-form social.
 - Building chapter markers from the script without checking the render.
 
+## YouTube Monetization Check (Binding when the target is YouTube)
+
+If the video is going to a YouTube channel that is in, or applying to, the YouTube Partner Program, read `skills/meta/youtube-monetization-guardrails.md` and run its Pre-Publish Checklist before presenting the export. Record the result as `publish_log.metadata.monetization_check`, and always state whether YouTube Studio's "AI use" setting must be Yes or No. A `fail` blocks the export: name the blocking guardrail and send the run back to the stage that owns the fix.
+
 ---
 
 ## Gate Reminder (Binding)
