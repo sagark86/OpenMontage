@@ -31,7 +31,7 @@ log it in `decision_log` (`category: "composition_mode"`), the same way you pres
 The two runtimes treat "bespoke" differently — read this before assuming the doctrine maps the same way to both:
 
 - **Remotion** ships a `cut.type` registry of stock scenes (`text_card`, `stat_card`, `bar_chart`, …) dispatched by the `Explainer`/`CinematicRenderer` compositions. That's the templated default. **Atelier mode is the escape hatch** — `composition_mode: "atelier"` routes the render to `_render_via_atelier` and bypasses the registry entirely, so the agent hand-writes its own React composition under `projects/<slug>/`.
-- **HyperFrames is inherently atelier.** There is no cut-schema in HF — every composition is a hand-authored `index.html` with `data-*` timing attributes and a GSAP timeline you wrote. The registry (`hyperframes add`) is a *block* registry (grain overlays, transitions) — it's optional inputs to your composition, not a scene catalog dispatching the whole render. **When `render_runtime: "hyperframes"` is chosen, the piece is already atelier-style; `composition_mode: "atelier"` is implicit.** The principles in this skill (art direction, scene distinctness, no hero-component spine, distinctness review) apply equally. Render via `hyperframes_compose` (or `npx hyperframes render` for hand-authored compositions — see section 5).
+- **HyperFrames is inherently atelier.** There is no cut-schema in HF — every composition is a hand-authored `index.html` with `data-*` timing attributes and a GSAP timeline you wrote. The registry (`hyperframes add`) is a *block* registry (grain overlays, transitions) — it's optional inputs to your composition, not a scene catalog dispatching the whole render. **When `render_runtime: "hyperframes"` is chosen, the piece is already atelier-style; `composition_mode: "atelier"` is implicit.** The principles in this skill (art direction, scene distinctness, no hero-component spine, distinctness review) apply equally. Render via `hyperframes_compose` (or `npx hyperframes@0.10.79 render` for hand-authored compositions — see section 5).
 
 So: if `render_runtime == "remotion"` and the piece is hero work, log a `composition_mode: "atelier"` decision. If `render_runtime == "hyperframes"`, atelier is the default behavior and you don't need to argue for it; this skill still routes you through the same principles before you write the composition.
 
@@ -130,9 +130,9 @@ mechanics codex — to learn idioms, never to import or imitate a look.**
 **For HyperFrames**, the composition contract is in `/hyperframes-core` (the `data-*`
 timing attributes — `data-start`, `data-duration`, `data-track-index` — plus the
 mandatory `class="clip"`, `data-composition-id`, `window.__timelines` registration, sub-
-composition mounts). Run `npx hyperframes lint && npx hyperframes validate` after every
-change — they catch missing root attrs, missing clip ids, GSAP-target unresolved, overlapping
-tweens, and contrast failures before render. Use `npx hyperframes snapshot . --at <times>`
+composition mounts). Run `npx hyperframes@0.10.79 check` after every
+change — it catches missing root attrs, missing clip ids, GSAP-target unresolved, overlapping
+tweens, and contrast failures before render. Use `npx hyperframes@0.10.79 snapshot . --at <times>`
 to spot-check beats visually before committing to a full render.
 
 Recurring mechanics that bite if you don't know them:
@@ -197,16 +197,16 @@ The tool's `_run_atelier_checks` fails the render if any source file imports fro
 registry (`src/components`, `src/Explainer`, etc.), and warns if `art_direction` is missing.
 
 #### HyperFrames path
-- Scaffold with `npx hyperframes init <slug>` (run from `projects/`). HF init generates
+- Scaffold with `npx hyperframes@0.10.79 init <slug> --skip-skills` (run from `projects/`). HF init generates
   `index.html`, `meta.json`, `package.json`, and a per-project `CLAUDE.md` that auto-routes
   the agent into `/hyperframes` — so the next session knows exactly which sub-skills to load.
 - Author `index.html` by hand. Every clip needs `class="clip"` + the three `data-*` timing
   attrs + a stable `id`. Mount sub-compositions via `data-composition-src` once the timeline
   on one file grows past 4 clips (the lint catches density).
-- For music-driven pieces, run `npx hyperframes beats .` after dropping the track in
+- For music-driven pieces, run `npx hyperframes@0.10.79 beats .` after dropping the track in
   `assets/` — it emits `beats/<audio>.json` with `{time, strength}` per beat so the agent
   can land scenes on real drops (not guesses).
-- Verify before render: `npx hyperframes lint . && npx hyperframes validate . && npx hyperframes snapshot . --at <times>`.
+- Verify before render: `npx hyperframes@0.10.79 check . && npx hyperframes@0.10.79 snapshot . --at <times>`.
   Snapshot is HF's native visual-spotcheck (contact-sheet of PNG frames at chosen
   timestamps) — use it the same way an atelier `final_review.visual_spotcheck` would.
 - **Render**: call `video_compose` with `render_runtime: "hyperframes"`,

@@ -26,6 +26,11 @@ from tools.base_tool import (
     ToolStability,
     ToolTier,
 )
+from tools.video.hyperframes_compose import (
+    GSAP_WORKSPACE_PATH,
+    HYPERFRAMES_REGISTRY_URL,
+    stage_gsap,
+)
 
 
 def _write_json(path: str | None, data: dict[str, Any]) -> list[str]:
@@ -619,11 +624,11 @@ class CharacterRigRenderer(BaseTool):
         )
         composition_dir = workspace_path / "compositions"
         composition_dir.mkdir(parents=True, exist_ok=True)
-        (workspace_path / "assets").mkdir(parents=True, exist_ok=True)
+        stage_gsap(workspace_path)
         (workspace_path / "hyperframes.json").write_text(
             json.dumps(
                 {
-                    "registry": "https://raw.githubusercontent.com/heygen-com/hyperframes/main/registry",
+                    "registry": HYPERFRAMES_REGISTRY_URL,
                     "paths": {
                         "blocks": "compositions",
                         "components": "compositions/components",
@@ -655,7 +660,7 @@ class CharacterRigRenderer(BaseTool):
     <svg viewBox=\"0 0 640 640\" role=\"img\" aria-label=\"Character animation scene\">
 {''.join(character_svgs)}
     </svg>
-    <script src=\"https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js\"></script>
+    <script src=\"{GSAP_WORKSPACE_PATH}\"></script>
     <script>
       window.__timelines = window.__timelines || {{}};
       const tl = gsap.timeline({{ paused: true }});

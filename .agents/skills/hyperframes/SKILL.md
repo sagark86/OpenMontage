@@ -17,6 +17,12 @@ metadata: { "tags": "read-first, video, animation, router, hyperframes, intent-r
 
 # HyperFrames — start here
 
+> **OpenMontage notes (these win over the text below).**
+> - Production goes through OpenMontage's pipelines. Read `AGENT_GUIDE.md` and `skills/core/hyperframes.md` first, and render through `video_compose`.
+> - Run the pinned release, `npx hyperframes@0.10.79`, never a bare `npx hyperframes`.
+> - `check` replaced `validate` and `inspect`.
+> - Do not run `hyperframes skills update`. It installs the reorganised upstream skills, which send usage notes to HyperFrames and stop at a preview instead of following our pipeline. Pass `--skip-skills` to `init`. See `PROVENANCE.md`.
+
 HyperFrames **renders video from HTML** — a composition is an HTML file whose DOM declares timing with `data-*` attributes, whose animation runtime is seekable, and whose media playback is owned by the framework. The full authoring contract lives in `/hyperframes-core`; read it before writing composition HTML.
 
 Below: a **capability map** (the domain skills, loaded on demand) and the **intent router** (pick a workflow for any "make me a video" request).
@@ -32,7 +38,7 @@ Atomic capabilities you load **on demand** — not full video workflows. For "ma
 | **Creative direction** — `frame.md` / `design.md`, palettes, typography, narration, beat planning, audio-reactive                          | `/hyperframes-creative`  |
 | **Media** — TTS voiceover, background music, transcription, background removal, captions                                                   | `/hyperframes-media`     |
 | **Media resolve** — find + freeze BGM, SFX, images, icons from HeyGen catalog into `.media/` with manifest tracking                        | `/media-use`             |
-| **CLI dev loop** — init, lint, validate, inspect, preview, render, publish, doctor                                                         | `/hyperframes-cli`       |
+| **CLI dev loop** — init, lint, check, preview, render, publish, doctor                                                         | `/hyperframes-cli`       |
 | **Install registry blocks / components** (`hyperframes add`)                                                                               | `/hyperframes-registry`  |
 
 ---
@@ -85,14 +91,7 @@ After they run it, re-read the workflow's skill and continue.
 
 ## Keeping skills current
 
-HyperFrames skills are versioned. `npx hyperframes init` checks the installed skills against the latest on GitHub and installs/refreshes the **full** set whenever anything is out of date or missing — so a freshly init'd project always has the complete, latest set (and re-running init on an up-to-date project is a no-op). The check is a quick GitHub round-trip; offline (or rate-limited) it falls back to installing after a short timeout, so init never hard-fails on a network hiccup. The creation workflows scaffold with `init`, so starting a new project always runs this check and pulls our latest skills from GitHub when they're stale. The `--skip-skills` flag is currently neutered (a temporary measure while the skills.sh registry catches up): passing it no longer skips the check, so every `init` checks GitHub. CI/tests opt out via the `HYPERFRAMES_SKIP_SKILLS=1` env var.
-
-If a task is behaving unexpectedly, or before a long build, confirm the installed skills are current:
-
-- **Check:** `npx hyperframes skills check` (add `--json` for a machine-readable verdict; exits non-zero when anything is outdated **or missing**).
-- **Update:** `npx hyperframes skills update` — pulls the full set to the latest, **installing any not yet present** (same as init's install step).
-
-The CLI also surfaces a one-line reminder when a `render` / `lint` / `validate` run detects stale skills.
+These skills are vendored in OpenMontage and kept in step with its pinned CLI. The CLI may report that they are out of date; ignore that notice and follow `PROVENANCE.md` to update them.
 
 ## Workflow details
 

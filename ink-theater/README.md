@@ -83,4 +83,4 @@ Comic balloon that grows from the mouth, with HTML overlay text (so the webfont 
 
 ## Demos
 
-- `examples/mocap-figure/` — the pencil figure draws itself, then walks / runs / dances / kicks / sits / waves via **real CMU mocap**. Self-contained and lintable (`npx hyperframes lint ink-theater/examples/mocap-figure`); see `examples/README.md`.
+- `examples/mocap-figure/` — the pencil figure draws itself, then walks / runs / dances / kicks / sits / waves via **real CMU mocap**. Self-contained and lintable (`npx hyperframes@0.10.79 lint ink-theater/examples/mocap-figure`); see `examples/README.md`.

@@ -5,7 +5,7 @@ This script is Remotion-specific by design — the demos live in
 scene components. It is NOT a cross-runtime demo harness.
 
 For a HyperFrames demo, run `make hyperframes-doctor` to verify the runtime
-floor, then either scaffold a real composition via `npx hyperframes init`
+floor, then either scaffold a real composition via `npx hyperframes@0.10.79 init`
 or drive `hyperframes_compose` from the Agent SDK. HyperFrames demos are
 authored as HTML + GSAP in a project workspace, not as JSON props here.
 """

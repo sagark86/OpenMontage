@@ -10,7 +10,7 @@ It bundles everything it needs (`ink-theater.js`, `ink-puppet.js`, `clips.js`,
 `assets/patrickhand.ttf`), so lint and render it directly:
 
 ```bash
-npx hyperframes lint ink-theater/examples/mocap-figure
+npx hyperframes@0.10.79 lint ink-theater/examples/mocap-figure
 ```
 
 > Point the linter at a **composition directory** (one that contains an

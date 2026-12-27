@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 
 from tools.base_tool import ToolStatus
-from tools.video.hyperframes_compose import HyperFramesCompose
+from tools.video.hyperframes_compose import HYPERFRAMES_VERSION, HyperFramesCompose
 from tools.video.video_compose import VideoCompose
 
 
@@ -319,7 +319,9 @@ def test_npm_resolve_uses_local_cache_without_registry(monkeypatch):
     calls = _fake_npm(monkeypatch, handler)
 
     assert HyperFramesCompose._resolve_npm_package() == {"version": "0.8.20"}
-    assert calls == [["/usr/bin/npx", "--offline", "hyperframes", "--version"]]
+    assert calls == [
+        ["/usr/bin/npx", "--offline", f"hyperframes@{HYPERFRAMES_VERSION}", "--version"]
+    ]
 
 
 def test_npm_resolve_timeout_is_not_cached(monkeypatch):
@@ -491,6 +493,93 @@ def test_hyperframes_render_resolves_relative_output_path_once(tmp_path, monkeyp
     assert result.success, result.error
     assert result.data["output"] == str(expected)
     assert result.artifacts == [str(expected)]
+
+
+def test_every_cli_call_uses_the_pinned_version(monkeypatch):
+    def handler(cmd):
+        return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="ENOTCACHED")
+
+    calls = _fake_npm(monkeypatch, handler)
+    HyperFramesCompose._resolve_npm_package()
+    HyperFramesCompose._probe_cli()
+    HyperFramesCompose()._run_hf(["lint"], cwd=None, timeout=5, check=False)
+
+    assert len(calls) == 4
+    for call in calls:
+        assert f"hyperframes@{HYPERFRAMES_VERSION}" in call
+
+
+def test_scaffold_bundles_gsap_instead_of_using_a_cdn(tmp_path):
+    workspace = tmp_path / "hyperframes"
+    result = HyperFramesCompose().execute(
+        {
+            "operation": "scaffold_workspace",
+            "workspace_path": str(workspace),
+            "edit_decisions": {
+                "cuts": [
+                    {"id": "a", "type": "text_card", "text": "Hi", "in_seconds": 0, "out_seconds": 2}
+                ]
+            },
+        }
+    )
+    assert result.success, result.error
+    html = (workspace / "index.html").read_text(encoding="utf-8")
+    assert 'src="assets/gsap.min.js"' in html
+    assert "cdn." not in html
+    assert "GSAP 3.14.2" in (workspace / "assets" / "gsap.min.js").read_text(encoding="utf-8")[:200]
+
+
+@pytest.mark.parametrize(
+    ("inputs", "duration", "fps", "expected"),
+    [
+        ({}, 60, 30, 1800),  # a Short keeps the 30-minute floor
+        ({}, 600, 30, 7200),  # ten minutes gets two hours
+        ({}, 600, 60, 14400),  # twice the frames, twice the time
+        ({}, 0, 30, 1800),  # unknown length
+        ({"render_timeout_seconds": 90}, 600, 30, 90),
+    ],
+)
+def test_render_timeout_scales_with_frames(inputs, duration, fps, expected):
+    assert HyperFramesCompose._render_timeout(inputs, duration, fps) == expected
+
+
+@pytest.mark.parametrize(
+    ("html", "expected"),
+    [
+        ('<div id="r" data-composition-id="root" data-duration="612.5"><i data-duration="3"></i></div>', 612.5),
+        ("<div data-duration='90'\n data-composition-id='root'></div>", 90.0),
+        ('<div data-composition-id="root"><i data-duration="3"></i></div>', 0.0),
+        ("<p>no composition</p>", 0.0),
+    ],
+)
+def test_authored_duration_reads_the_root_composition(tmp_path, html, expected):
+    entry = tmp_path / "index.html"
+    entry.write_text(html, encoding="utf-8")
+    assert HyperFramesCompose._authored_duration(entry) == expected
+
+
+def test_authored_render_passes_the_scaled_timeout_and_names_it_when_hit(tmp_path, monkeypatch):
+    from tools.base_tool import ToolResult
+
+    (tmp_path / "index.html").write_text(
+        '<div data-composition-id="root" data-duration="600"></div>', encoding="utf-8"
+    )
+    tool = HyperFramesCompose()
+    monkeypatch.setattr(tool, "_runtime_check", lambda: {"runtime_available": True})
+    monkeypatch.setattr(tool, "_check", lambda inputs: ToolResult(success=True, data={}))
+    seen = {}
+
+    def run_render(args, *, cwd, timeout, check):
+        seen["timeout"] = timeout
+        return subprocess.CompletedProcess(args, 124, "", "")
+
+    monkeypatch.setattr(tool, "_run_hf", run_render)
+    result = tool._render_existing({"workspace_path": str(tmp_path), "fps": 30})
+
+    assert seen["timeout"] == 7200
+    assert not result.success
+    assert "7200s time limit" in result.error
+    assert "render_timeout_seconds" in result.error
 
 
 # ------------------------------------------------------------------

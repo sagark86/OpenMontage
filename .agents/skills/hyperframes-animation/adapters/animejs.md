@@ -104,8 +104,7 @@ Use GSAP for complex scene sequencing unless the user specifically asks for Anim
 After editing a composition that uses Anime.js:
 
 ```bash
-npx hyperframes lint
-npx hyperframes validate
+npx hyperframes@0.10.79 check
 ```
 
 ## Credits And References

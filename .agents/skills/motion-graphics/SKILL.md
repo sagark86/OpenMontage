@@ -63,7 +63,7 @@ Build order: one at a time, coverage-first (rough is fine). `kinetic-type` porte
 
 ## Prerequisites
 
-macOS Apple Silicon or Linux x64. System tools: `brew install node ffmpeg`. `npx hyperframes doctor` once. macOS GPU render: `export PRODUCER_BROWSER_GPU_MODE=hardware`.
+macOS Apple Silicon or Linux x64. System tools: `brew install node ffmpeg`. `npx hyperframes@0.10.79 doctor` once. macOS GPU render: `export PRODUCER_BROWSER_GPU_MODE=hardware`.
 
 Optional keys (local fallbacks if unset) — only needed by categories that source/generate assets via media-use:
 
@@ -83,7 +83,7 @@ Only when `$PROJECT_DIR/hyperframes.json` is absent:
 ```bash
 PROJECT_DIR="${MOTION_GRAPHICS_DIR:-videos/<project-name>}"
 mkdir -p "$(dirname "$PROJECT_DIR")"
-npx hyperframes init "$PROJECT_DIR" --non-interactive --example=blank
+npx hyperframes@0.10.79 init "$PROJECT_DIR" --skip-skills --non-interactive --example=blank
 ```
 
 `init` checks the installed skills against the latest on GitHub and updates the global set if any are out of date.
@@ -118,19 +118,19 @@ Dispatch a subagent (prompt = `agents/director.md` Part 2 + dispatch context inc
 
 ### Step 4 — Build (subagent: Builder, reuse-first)
 
-Dispatch a subagent. prompt = full `agents/builder.md` + dispatch context (`shot-plan.json`, `catalog-map.md`, the category's `module.md`, `references/motion-vocabulary.md`, `references/builder-contract.md`). **Reuse-first**: `npx hyperframes add <block>` + customize in place; hand-author only gaps + the asset-fusion affordance. Output `compositions/index.html` honoring the HF contract (paused GSAP timeline on `window.__timelines`, `class="clip"` + stable ids, `tl.seek(0)`, deterministic).
+Dispatch a subagent. prompt = full `agents/builder.md` + dispatch context (`shot-plan.json`, `catalog-map.md`, the category's `module.md`, `references/motion-vocabulary.md`, `references/builder-contract.md`). **Reuse-first**: `npx hyperframes@0.10.79 add <block>` + customize in place; hand-author only gaps + the asset-fusion affordance. Output `compositions/index.html` honoring the HF contract (paused GSAP timeline on `window.__timelines`, `class="clip"` + stable ids, `tl.seek(0)`, deterministic).
 
 ### Step 5 — Render (Bash)
 
 ```bash
-(cd "$PROJECT_DIR" && npx hyperframes render . --skill=motion-graphics -q draft -o ./renders/video.mp4)
+(cd "$PROJECT_DIR" && npx hyperframes@0.10.79 render . --skill=motion-graphics -q draft -o ./renders/video.mp4)
 # transparent overlay variant: --format webm  (or mov)
 ```
 
 ### Step 6 — Verify (Bash → repair subagent on failure)
 
 ```bash
-(cd "$PROJECT_DIR" && npx hyperframes lint . && npx hyperframes inspect .)
+(cd "$PROJECT_DIR" && npx hyperframes@0.10.79 check .)
 ```
 
 exit 0 → done. On lint/inspect errors, dispatch the repair subagent (`agents/finalize.md`: snapshot QA + one in-place fix pass + re-render). Never change a fixed duration in repair.
@@ -140,7 +140,7 @@ exit 0 → done. On lint/inspect errors, dispatch the repair subagent (`agents/f
 Report the final output (`renders/video.mp4`, or the `.webm` / `.mov` overlay variant) + duration. **Don't open a preview during the run.** Offer one only on request, started **after** render so it serves the final file:
 
 ```bash
-(cd "$PROJECT_DIR" && npx hyperframes preview)   # Studio UI; or `npx hyperframes play` for a shareable link
+(cd "$PROJECT_DIR" && npx hyperframes@0.10.79 preview)   # Studio UI; or `npx hyperframes@0.10.79 play` for a shareable link
 ```
 
 Flags live in the `hyperframes-cli` skill (`references/preview-render.md`).

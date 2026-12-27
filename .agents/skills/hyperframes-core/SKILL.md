@@ -48,7 +48,7 @@ The standalone root needs an explicit **sized box** (`width`/`height` in px), an
 
 Each composition registers **exactly one** `gsap.timeline({ paused: true })` at `window.__timelines["<id>"]` (key = root `data-composition-id`), built **synchronously** at page load. Render duration = root `data-duration`, not timeline length. Don't manually nest sub-timelines into the host. Full contract (incl. non-GSAP runtimes) → `references/determinism-rules.md` + `hyperframes-animation/adapters/`.
 
-### Non-negotiable rules (silent bugs `lint`/`validate`/`inspect` won't catch)
+### Non-negotiable rules (silent bugs `lint`/`check` won't catch)
 
 Surfaced here; full rationale in the linked reference. Do not violate:
 
@@ -70,9 +70,8 @@ Surfaced here; full rationale in the linked reference. Do not violate:
 
 Use `hyperframes-cli` for command details
 
-- [ ] `npx hyperframes lint` passes (0 errors)
-- [ ] `npx hyperframes validate` passes (0 console errors)
-- [ ] `npx hyperframes inspect` passes (0 errors)
-- [ ] Projects with sub-compositions: `npx hyperframes snapshot --at <midpoints>` and eyeball each frame
-- [ ] `npx hyperframes preview` for review (the user can edit anything in Studio's timeline)
-- [ ] `npx hyperframes render` only after the user approves
+- [ ] `npx hyperframes@0.10.79 lint` passes (0 errors)
+- [ ] `npx hyperframes@0.10.79 check` passes (0 errors)
+- [ ] Projects with sub-compositions: `npx hyperframes@0.10.79 snapshot --at <midpoints>` and eyeball each frame
+- [ ] `npx hyperframes@0.10.79 preview` for review (the user can edit anything in Studio's timeline)
+- [ ] `npx hyperframes@0.10.79 render` only after the user approves

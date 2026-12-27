@@ -98,7 +98,7 @@ Apply the correct template based on type. See [templates.md](templates.md) for c
 
 ```bash
 hyperframes lint                    # 0 errors required
-hyperframes validate --no-contrast  # 0 console errors required
+hyperframes check --no-contrast  # 0 console errors required
 ```
 
 ### Step 5: Preview
@@ -111,7 +111,7 @@ hyperframes render -o preview.mp4
 hyperframes snapshot --at "1.0,3.0,5.0,7.0"
 
 # Publish to hyperframes.dev for review
-npx hyperframes publish
+npx hyperframes@0.10.79 publish
 ```
 
 **Catalog preview image** — The catalog card uses a PNG at `docs/images/catalog/{kind}/{name}.png` (where `{kind}` is `blocks` or `components`). Generate it from a snapshot, then:
@@ -139,7 +139,7 @@ npx oxfmt registry/{kind}/{name}/*.html
 npx tsx scripts/generate-catalog-pages.ts
 
 # 5. Publish to hyperframes.dev so reviewers can preview
-npx hyperframes publish
+npx hyperframes@0.10.79 publish
 
 # 6. Stage everything
 git add registry/{kind}/{name}/ registry/registry.json docs/catalog/
@@ -157,10 +157,10 @@ gh pr create --title "feat(registry): {name}" --body "preview: {hyperframes.dev-
 ## Quality Gate
 
 - [ ] `hyperframes lint` → 0 errors
-- [ ] `hyperframes validate` → 0 console errors
+- [ ] `hyperframes check` → 0 console errors
 - [ ] `npx oxfmt --check` passes
 - [ ] `registry/registry.json` updated with new entry
 - [ ] `scripts/generate-catalog-pages.ts` run (docs page generated)
-- [ ] `npx hyperframes publish` run (claim your project URL)
+- [ ] `npx hyperframes@0.10.79 publish` run (claim your project URL)
 - [ ] Preview MP4 attached to PR (external) or catalog PNG uploaded (internal)
 - [ ] All IDs unique and prefixed

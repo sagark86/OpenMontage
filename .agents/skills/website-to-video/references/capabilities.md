@@ -13,7 +13,7 @@ For implementation patterns (working code), see `techniques.md`. This file is th
 - **Deterministic:** No `Math.random()`, no `Date.now()`, no `requestAnimationFrame`, no `repeat: -1`. The render engine seeks to exact timestamps.
 - **Timeline contract:** `window.__timelines["composition-id"] = tl` must be set synchronously. The timeline length defines the composition duration.
 - **Sub-compositions:** External `.html` files loaded via `data-composition-src`. Auto-nested timelines, scoped CSS, scoped scripts.
-- **Linter:** 60+ rules. Run `npx hyperframes lint` before render. Catches missing timelines, overlapping clips, broken paths, GSAP errors.
+- **Linter:** 60+ rules. Run `npx hyperframes@0.10.79 lint` before render. Catches missing timelines, overlapping clips, broken paths, GSAP errors.
 
 ## Table of Contents
 
@@ -423,7 +423,7 @@ window.addEventListener("hf-seek", (e) => {
 
 warm-grain, play-mode, swiss-grid, vignelli, decision-tree, kinetic-type, product-promo, nyt-graph
 
-Install: `npx hyperframes add <name>` for blocks/components, `hyperframes init <dir> --example <name>` for examples.
+Install: `npx hyperframes@0.10.79 add <name>` for blocks/components, `hyperframes init <dir> --example <name>` for examples.
 
 ---
 
@@ -602,9 +602,9 @@ Compositions support typed runtime variables:
 Access via `window.__hyperframes.getVariables()`. Override at render time:
 
 ```bash
-npx hyperframes render --variables '{"brand":"Linear","primary":"#5E6AD2"}'
-npx hyperframes render --variables-file vars.json
-npx hyperframes render --strict-variables  # error if unused / mismatched
+npx hyperframes@0.10.79 render --variables '{"brand":"Linear","primary":"#5E6AD2"}'
+npx hyperframes@0.10.79 render --variables-file vars.json
+npx hyperframes@0.10.79 render --strict-variables  # error if unused / mismatched
 ```
 
 `validateVariables()` checks values against declarations at the CLI/tooling boundary.

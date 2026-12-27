@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import re
 import shutil
@@ -45,7 +46,30 @@ log = logging.getLogger("hyperframes_compose")
 
 _IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tiff", ".tif", ".webp", ".gif"}
 _VIDEO_EXTENSIONS = {".mp4", ".mov", ".webm", ".mkv", ".m4v"}
+# The one HyperFrames release this repo runs. Upstream ships new versions almost
+# daily, so an unpinned `npx hyperframes` can change render behaviour between two
+# runs. To upgrade: change this, update the pinned commands in the docs (a test
+# lists any that disagree), then run tests/qa/test_09_hyperframes_compose.py with
+# HYPERFRAMES_QA=1 HYPERFRAMES_QA_RENDER=1.
+HYPERFRAMES_VERSION = "0.10.79"
+HYPERFRAMES_REGISTRY_URL = (
+    "https://raw.githubusercontent.com/heygen-com/hyperframes/"
+    f"v{HYPERFRAMES_VERSION}/registry"
+)
+
+# GSAP ships with the repo so a render never depends on reaching a CDN.
+_GSAP_SOURCE = Path(__file__).resolve().parent / "assets" / "gsap-3.14.2.min.js"
+GSAP_WORKSPACE_PATH = "assets/gsap.min.js"
+
 _AUDIO_EXTENSIONS = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
+
+
+def stage_gsap(workspace: Path) -> str:
+    """Copy the bundled GSAP into a workspace and return its workspace-relative path."""
+    dest = workspace / GSAP_WORKSPACE_PATH
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(_GSAP_SOURCE, dest)
+    return GSAP_WORKSPACE_PATH
 
 
 class HyperFramesCompose(BaseTool):
@@ -61,13 +85,13 @@ class HyperFramesCompose(BaseTool):
 
     dependencies = ["cmd:npx", "cmd:ffmpeg"]
     install_instructions = (
-        "Requires Node.js >= 22 (https://nodejs.org/) and FFmpeg "
+        "Requires Node.js >= 22.19 (https://nodejs.org/) and FFmpeg "
         "(https://ffmpeg.org/download.html). The HyperFrames CLI is fetched "
-        "on first use via `npx hyperframes` (npm package: `hyperframes`). "
+        f"on first use via `npx hyperframes@{HYPERFRAMES_VERSION}` (npm package: `hyperframes`). "
         "Note: the upstream monorepo develops the package as `@hyperframes/cli`, "
         "but it publishes to npm as `hyperframes`. `npx @hyperframes/cli` "
         "returns 404 -- do NOT use that form. Verify setup with "
-        "`npx hyperframes doctor` or run the `doctor` operation on this tool."
+        f"`npx hyperframes@{HYPERFRAMES_VERSION} doctor` or run the `doctor` operation on this tool."
     )
     agent_skills = [
         "hyperframes",
@@ -190,6 +214,14 @@ class HyperFramesCompose(BaseTool):
                 "enum": [24, 30, 60],
                 "default": 30,
             },
+            "render_timeout_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "description": (
+                    "Stop the render after this many seconds. Default: 1800, or "
+                    "0.4s per output frame when that is longer."
+                ),
+            },
             "strict": {
                 "type": "boolean",
                 "default": False,
@@ -232,7 +264,8 @@ class HyperFramesCompose(BaseTool):
     ]
     user_visible_verification = [
         "Play the rendered MP4 and verify scene pacing, typography, and audio",
-        "Inspect workspace_path/index.html in a browser via `npx hyperframes preview`",
+        "Inspect workspace_path/index.html in a browser via "
+        f"`npx hyperframes@{HYPERFRAMES_VERSION} preview`",
     ]
 
     # ------------------------------------------------------------------
@@ -241,6 +274,12 @@ class HyperFramesCompose(BaseTool):
 
     _NODE_FLOOR_MAJOR = 22
     _NPM_PACKAGE = "hyperframes"  # published npm name (NOT @hyperframes/cli — that's 404)
+    _NPM_SPEC = f"{_NPM_PACKAGE}@{HYPERFRAMES_VERSION}"
+    # Render time limit. Capture cost grows with the frame count: a 14s 1080x1920
+    # test at 30fps took 52s on 2 CPU cores (~0.12s/frame). Allow over three times
+    # that so slower machines and heavier scenes finish, and never go below 30 min.
+    _MIN_RENDER_TIMEOUT_SECONDS = 1800
+    _RENDER_TIMEOUT_SECONDS_PER_FRAME = 0.4
     # Process-level cache for the npm resolve check. Shape:
     #   {"version": "0.4.5"}   → package resolves
     #   {"error": "<short>"}   → resolution failed (offline, unpublished, etc.)
@@ -278,7 +317,7 @@ class HyperFramesCompose(BaseTool):
         on PATH, which meant `runtime_available: True` on any machine with
         Node + FFmpeg — even offline, even if npm was down, even if the
         package was unpublished. This method performs a cheap
-        `npm view hyperframes version` (5s timeout) and caches the answer
+        `npm view hyperframes@<pinned> version` (5s timeout) and caches the answer
         for the rest of the process.
 
         `npx` runs the CLI from its local cache, so a machine that has already
@@ -304,7 +343,7 @@ class HyperFramesCompose(BaseTool):
 
         try:
             proc = subprocess.run(
-                [npm, "view", cls._NPM_PACKAGE, "version"],
+                [npm, "view", cls._NPM_SPEC, "version"],
                 capture_output=True,
                 text=True,
                 timeout=5,
@@ -319,7 +358,7 @@ class HyperFramesCompose(BaseTool):
             # Most common failure is 404 (package unpublished or name wrong).
             if "404" in stderr or "E404" in stderr:
                 cls._npm_resolve_cache = {
-                    "error": f"npm package `{cls._NPM_PACKAGE}` not found (404)"
+                    "error": f"npm package `{cls._NPM_SPEC}` not found (404)"
                 }
                 return cls._npm_resolve_cache
             # Anything else (ETIMEDOUT, ENOTFOUND, ...) is treated as transient.
@@ -345,7 +384,7 @@ class HyperFramesCompose(BaseTool):
             return None
         try:
             proc = subprocess.run(
-                [npx, "--offline", cls._NPM_PACKAGE, "--version"],
+                [npx, "--offline", cls._NPM_SPEC, "--version"],
                 capture_output=True,
                 text=True,
                 timeout=15,
@@ -376,7 +415,7 @@ class HyperFramesCompose(BaseTool):
 
         try:
             proc = subprocess.run(
-                [npx, "--yes", cls._NPM_PACKAGE, "doctor", "--json"],
+                [npx, "--yes", cls._NPM_SPEC, "doctor", "--json"],
                 capture_output=True,
                 text=True,
                 timeout=20,
@@ -608,7 +647,7 @@ class HyperFramesCompose(BaseTool):
         (workspace / "hyperframes.json").write_text(
             json.dumps(
                 {
-                    "registry": "https://raw.githubusercontent.com/heygen-com/hyperframes/main/registry",
+                    "registry": HYPERFRAMES_REGISTRY_URL,
                     "paths": {
                         "blocks": "compositions",
                         "components": "compositions/components",
@@ -623,6 +662,8 @@ class HyperFramesCompose(BaseTool):
         # Write DESIGN.md (convenience file for human review + workspace context).
         if design_md:
             (workspace / "DESIGN.md").write_text(design_md, encoding="utf-8")
+
+        stage_gsap(workspace)
 
         # Write index.html — the main composition.
         total_duration = self._compute_total_duration(resolved_cuts)
@@ -870,7 +911,10 @@ class HyperFramesCompose(BaseTool):
             "--fps", str(fps),
             "--quality", quality,
         ]
-        proc = self._run_hf(args, cwd=workspace, timeout=1800, check=False)
+        timeout = self._render_timeout(
+            inputs, scaffold.data.get("total_duration_seconds", 0.0), fps
+        )
+        proc = self._run_hf(args, cwd=workspace, timeout=timeout, check=False)
         steps["render"] = {
             "exit_code": proc.returncode,
             "stdout_tail": (proc.stdout or "")[-4000:],
@@ -879,7 +923,7 @@ class HyperFramesCompose(BaseTool):
         if proc.returncode != 0:
             return ToolResult(
                 success=False,
-                error=f"hyperframes render exit {proc.returncode}",
+                error=self._render_error(proc.returncode, timeout),
                 data={"steps": steps},
             )
 
@@ -968,7 +1012,8 @@ class HyperFramesCompose(BaseTool):
             "--quality", quality,
             "--strict",
         ]
-        proc = self._run_hf(args, cwd=workspace, timeout=1800, check=False)
+        timeout = self._render_timeout(inputs, self._authored_duration(entry), fps)
+        proc = self._run_hf(args, cwd=workspace, timeout=timeout, check=False)
         steps["render"] = {
             "exit_code": proc.returncode,
             "stdout_tail": (proc.stdout or "")[-4000:],
@@ -977,7 +1022,7 @@ class HyperFramesCompose(BaseTool):
         if proc.returncode != 0:
             return ToolResult(
                 success=False,
-                error=f"hyperframes render exit {proc.returncode}",
+                error=self._render_error(proc.returncode, timeout),
                 data={"steps": steps},
             )
         if not output_path.is_file():
@@ -1037,6 +1082,41 @@ class HyperFramesCompose(BaseTool):
             except Exception:
                 pass
         return 1920, 1080, int(fps_in)
+
+    @classmethod
+    def _render_timeout(
+        cls, inputs: dict[str, Any], duration_seconds: float, fps: int
+    ) -> int:
+        """Seconds a render may run: an explicit input, else scaled to its length."""
+        override = inputs.get("render_timeout_seconds")
+        if override:
+            return int(override)
+        scaled = duration_seconds * fps * cls._RENDER_TIMEOUT_SECONDS_PER_FRAME
+        return max(cls._MIN_RENDER_TIMEOUT_SECONDS, math.ceil(scaled))
+
+    @staticmethod
+    def _render_error(returncode: int, timeout: int) -> str:
+        if returncode == 124:
+            return (
+                f"hyperframes render stopped at its {timeout}s time limit. "
+                "Set render_timeout_seconds to allow longer."
+            )
+        return f"hyperframes render exit {returncode}"
+
+    @staticmethod
+    def _authored_duration(entry: Path) -> float:
+        """Read the root composition's data-duration, or 0.0 when it has none.
+
+        The root is the first element carrying data-composition-id.
+        """
+        html = entry.read_text(encoding="utf-8", errors="replace")
+        root = re.search(r"<[^<>]*\bdata-composition-id\s*=[^<>]*>", html)
+        if not root:
+            return 0.0
+        value = re.search(
+            r"""\bdata-duration\s*=\s*["']?(\d+(?:\.\d+)?)""", root.group(0)
+        )
+        return float(value.group(1)) if value else 0.0
 
     @staticmethod
     def _compute_total_duration(cuts: list[dict]) -> float:
@@ -1277,7 +1357,7 @@ class HyperFramesCompose(BaseTool):
     .clip.text-card h1 {{ font-family: var(--font-heading); font-weight: 700; font-size: 96px; line-height: 1.1; margin: 0; color: var(--color-fg); }}
     .clip.text-card .subtitle {{ font-size: 36px; margin-top: 24px; color: var(--color-accent); }}
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <script src="{GSAP_WORKSPACE_PATH}"></script>
 </head>
 <body>
   <div data-composition-id="root" data-start="0" data-duration="{self._f(total_duration)}" data-width="{width}" data-height="{height}">
@@ -1387,13 +1467,13 @@ class HyperFramesCompose(BaseTool):
         timeout: int,
         check: bool,
     ) -> subprocess.CompletedProcess:
-        """Invoke `npx hyperframes <args>` with the right Windows quirks.
+        """Invoke the pinned `npx hyperframes@<version> <args>` with the right Windows quirks.
 
         We intentionally bypass `self.run_command` here because we do NOT
         want to raise CalledProcessError on non-zero exits — the caller
         parses lint/validate/render exit codes itself.
         """
-        cmd = ["npx", "--yes", "hyperframes", *args]
+        cmd = ["npx", "--yes", self._NPM_SPEC, *args]
         # On Windows, resolve the .cmd wrapper so subprocess can find it
         # without shell=True.
         if os.name == "nt":

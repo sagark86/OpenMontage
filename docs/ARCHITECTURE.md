@@ -478,7 +478,7 @@ A standalone Node.js/React subproject in `remotion-composer/` using [Remotion](h
 
 ### HyperFrames (HTML/CSS/GSAP)
 
-Consumed via `npx hyperframes` (no monorepo checkout needed). Runtime floor: Node.js ≥ 22, FFmpeg, `npx`.
+Consumed via `npx hyperframes@0.10.79` (no monorepo checkout needed). Runtime floor: Node.js ≥ 22.19, FFmpeg, `npx`.
 
 - Handles kinetic typography, product promos, launch reels, website-to-video, registry blocks, and SVG/GSAP character rigs
 - Driver: `tools/video/hyperframes_compose.py` materializes a workspace under `projects/<name>/hyperframes/`, then runs `lint → validate → render`
@@ -524,7 +524,7 @@ tests/
 - FFmpeg (used by nearly every video and audio tool)
 
 **Optional (extend capabilities):**
-- Node.js (Remotion composer; Node >= 22 for HyperFrames via `npx hyperframes`)
+- Node.js (Remotion composer; Node >= 22 for HyperFrames via `npx hyperframes@0.10.79`)
 - GPU + CUDA (for local video/image generation)
 - Piper (offline TTS)
 - ManimCE (math animations)

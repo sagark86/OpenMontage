@@ -113,8 +113,7 @@ Use CSS custom properties to avoid duplicating keyframes:
 After editing CSS animation compositions:
 
 ```bash
-npx hyperframes lint
-npx hyperframes validate
+npx hyperframes@0.10.79 check
 ```
 
 ## Credits And References
