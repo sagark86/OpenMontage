@@ -381,3 +381,7 @@ If `video_compose` returns an error:
 5. Surface to the user before swapping to a lower-fidelity path.
    This pipeline is footage-led; there is no generated-stills
    fallback.
+
+## YouTube Monetization Check (Binding when the target is YouTube)
+
+If the video is going to a YouTube channel that is in, or applying to, the YouTube Partner Program, read `skills/meta/youtube-monetization-guardrails.md` and run its Pre-Publish Checklist after `final_review` passes and before presenting the render (this pipeline has no publish stage). Record the result as `final_review.metadata.monetization_check` and in the stage summary, and always state whether YouTube Studio's "AI use" setting must be Yes or No. A `fail` blocks presenting the render as ready: name the blocking guardrail and send the run back to the stage that owns the fix.
