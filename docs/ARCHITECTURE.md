@@ -453,8 +453,8 @@ Platform-specific render configurations in `lib/media_profiles.py`:
 |---------|-----------|--------|-------|
 | `youtube_landscape` | 1920x1080 | 16:9 | Standard YouTube |
 | `youtube_4k` | 3840x2160 | 16:9 | 4K YouTube |
-| `youtube_shorts` | 1080x1920 | 9:16 | Max 60s |
-| `instagram_reels` | 1080x1920 | 9:16 | Max 90s |
+| `youtube_shorts` | 1080x1920 | 9:16 | Max 180s |
+| `instagram_reels` | 1080x1920 | 9:16 | Max 180s |
 | `instagram_feed` | 1080x1080 | 1:1 | Square |
 | `tiktok` | 1080x1920 | 9:16 | Vertical |
 | `linkedin` | 1920x1080 | 16:9 | Landscape |

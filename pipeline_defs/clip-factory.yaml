@@ -39,7 +39,8 @@ compatible_playbooks:
   recommended:
     - clean-professional
     - flat-motion-graphics
-  also_works: []
+  also_works:
+    - faceless-shorts
   custom_allowed: true
 
 stages:

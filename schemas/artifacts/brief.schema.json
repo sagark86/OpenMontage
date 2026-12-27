@@ -23,6 +23,11 @@
       "type": "string",
       "enum": ["youtube", "instagram", "tiktok", "linkedin", "generic"]
     },
+    "output_profile": {
+      "type": "string",
+      "description": "Render profile from lib/media_profiles.py. Overrides the target_platform default, e.g. youtube_shorts for a vertical YouTube Short.",
+      "enum": ["youtube_landscape", "youtube_4k", "youtube_shorts", "instagram_reels", "instagram_feed", "tiktok", "linkedin", "cinematic", "generic_hd"]
+    },
     "target_duration_seconds": { "type": "number", "minimum": 1 },
     "reference_material": {
       "type": "array",

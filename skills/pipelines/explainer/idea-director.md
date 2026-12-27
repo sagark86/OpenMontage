@@ -140,6 +140,7 @@ explainer submit function.
 | Technical architecture | `minimalist-diagram` | Clean diagrams, whiteboard feel |
 | Business/SaaS concept | `clean-professional` | Polished, trustworthy |
 | Social media / quick explainer | `flat-motion-graphics` | Eye-catching, data-driven |
+| Faceless niche Short/Reel (no presenter) | `faceless-shorts` | Vertical, caption-led, hook-first. Read `creative/faceless-shorts.md`; set `brief.output_profile` |
 | Storytelling / narrative | Warm playbooks (Ghibli, Watercolor) | Emotional connection |
 | Developer tutorial | `minimalist-diagram` or custom | Focus on code/diagrams |
 
