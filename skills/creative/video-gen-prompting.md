@@ -10,6 +10,10 @@ in the table below.
 
 For model-specific tips, see the linked guides below.
 
+When the clip must pass as candid phone footage (UGC, POV, hands-only b-roll, reaction
+moments) rather than look cinematic, layer `creative/prompting/candid-realism-prompting.md`
+on top of this guide.
+
 ## Model-Specific Guides
 
 | Model | Guide | Key Insight |
