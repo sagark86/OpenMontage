@@ -28,7 +28,7 @@ Generate a 2-sentence test clip NOW using the script's opening lines. Measure th
 
 ```bash
 # Quick Kokoro test (2 sentences):
-npx hyperframes tts "First sentence. Second sentence." --voice af_nova --output /tmp/test-tts.wav
+npx hyperframes@0.10.79 tts "First sentence. Second sentence." --voice af_nova --output /tmp/test-tts.wav
 # Measure: seconds ÷ words × total script words = estimated full audio length
 ```
 
@@ -123,7 +123,7 @@ After the provider is selected, audition at least 2 voices with the first senten
 **Kokoro (free, local):**
 
 ```bash
-npx hyperframes tts SCRIPT.md --voice af_nova --output narration.wav
+npx hyperframes@0.10.79 tts SCRIPT.md --voice af_nova --output narration.wav
 ```
 
 No API key, no MCP needed. Runs locally. Use `--list` to see all 54 available voices.
@@ -178,7 +178,7 @@ No separate transcription step needed.
 **If you used ElevenLabs or Kokoro:**
 
 ```bash
-npx hyperframes transcribe narration.wav
+npx hyperframes@0.10.79 transcribe narration.wav
 ```
 
 Produces `transcript.json` with `[{ text, start, end }]` for every word. These timestamps are the source of truth for all beat durations.

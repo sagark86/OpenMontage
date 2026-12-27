@@ -195,6 +195,14 @@ class VideoCompose(BaseTool):
             "codec": {"type": "string", "default": "libx264"},
             "crf": {"type": "integer", "default": 23},
             "preset": {"type": "string", "default": "medium"},
+            "render_timeout_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "description": (
+                    "HyperFrames only. Stop the render after this many seconds. "
+                    "Default: 1800, or 0.4s per output frame when that is longer."
+                ),
+            },
             "remotion_timeout_ms": {
                 "type": "integer",
                 "description": (
@@ -246,7 +254,8 @@ class VideoCompose(BaseTool):
     resume_support = ResumeSupport.FROM_START
     # Every top-level input execute() reads, declared or not: each one changes
     # the video, the cached result data, or whether a gate (strict,
-    # skip_contrast) runs. output_path and remotion_timeout_ms do neither.
+    # skip_contrast) runs. output_path, remotion_timeout_ms and
+    # render_timeout_seconds do neither.
     idempotency_key_fields = [
         "operation", "input_path", "edit_decisions", "composition_data",
         "asset_manifest", "audio_path", "subtitle_path", "subtitle_style",
@@ -336,11 +345,13 @@ class VideoCompose(BaseTool):
                 )
 
         if hyperframes_ok:
+            from tools.video.hyperframes_compose import HYPERFRAMES_VERSION
+
             info["hyperframes_note"] = (
                 "HyperFrames is available for HTML/CSS/GSAP composition. Use it "
                 "for kinetic typography, product promos, launch reels, "
                 "website-to-video, and registry-block-driven scenes. Consumed via "
-                "'npx hyperframes' (npm package: 'hyperframes'). "
+                f"'npx hyperframes@{HYPERFRAMES_VERSION}' (npm package: 'hyperframes'). "
                 "Before locking render_runtime='hyperframes' at the proposal stage, "
                 "verify the runtime with `hyperframes_compose` operation='doctor' "
                 "or `make hyperframes-doctor`. An 'available' flag from the runtime "
@@ -350,7 +361,7 @@ class VideoCompose(BaseTool):
             )
         else:
             info["hyperframes_note"] = (
-                "HyperFrames is NOT available. Requires Node.js >= 22, FFmpeg, "
+                "HyperFrames is NOT available. Requires Node.js >= 22.19, FFmpeg, "
                 "npx on PATH, and the 'hyperframes' npm package to be resolvable. "
                 "Run `make hyperframes-doctor` to see the specific missing piece, "
                 "or call `hyperframes_compose` operation='doctor' directly."
@@ -1892,6 +1903,8 @@ class VideoCompose(BaseTool):
             hf_inputs["quality"] = inputs["quality"]
         if "fps" in inputs:
             hf_inputs["fps"] = inputs["fps"]
+        if "render_timeout_seconds" in inputs:
+            hf_inputs["render_timeout_seconds"] = inputs["render_timeout_seconds"]
         if "strict" in inputs:
             hf_inputs["strict"] = inputs["strict"]
         if "skip_contrast" in inputs:

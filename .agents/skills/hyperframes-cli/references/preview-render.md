@@ -5,8 +5,8 @@ Serve, render, and share commands.
 ## preview
 
 ```bash
-npx hyperframes preview                   # serve current directory
-npx hyperframes preview --port 4567       # custom port (default 3002)
+npx hyperframes@0.10.79 preview                   # serve current directory
+npx hyperframes@0.10.79 preview --port 4567       # custom port (default 3002)
 ```
 
 Hot-reloads on file changes. Opens Studio in the browser automatically — the full timeline editor, where the user can play the video and edit anything by hand before rendering. This is the review surface, not just a viewer.
@@ -17,14 +17,14 @@ When handing a project back to the user, use the Studio project URL, not the sou
 http://localhost:<port>/#project/<project-name>
 ```
 
-Use the actual port and project directory name; treat `index.html` as source-code context, not the preview surface. For example, after `npx hyperframes preview --port 3017` in `codex-openai-video`, report `http://localhost:3017/#project/codex-openai-video`.
+Use the actual port and project directory name; treat `index.html` as source-code context, not the preview surface. For example, after `npx hyperframes@0.10.79 preview --port 3017` in `codex-openai-video`, report `http://localhost:3017/#project/codex-openai-video`.
 
 ## play (lightweight player)
 
 ```bash
-npx hyperframes play                  # current project, port 3003
-npx hyperframes play ./my-video       # specific project
-npx hyperframes play --port 8080      # custom port
+npx hyperframes@0.10.79 play                  # current project, port 3003
+npx hyperframes@0.10.79 play ./my-video       # specific project
+npx hyperframes@0.10.79 play --port 8080      # custom port
 ```
 
 `play` serves the composition through the embeddable `<hyperframes-player>` web component instead of the full Studio UI. Use it when sharing a preview link or when Studio is heavier than needed (no editor, no panels). `play` reports the plain `http://localhost:<port>` URL — no `#project/<name>` fragment (that's a Studio routing convention only `preview` uses).
@@ -43,10 +43,10 @@ Both `preview` and `play` can open inside an explicit Chromium-compatible browse
 
 ```bash
 # Open preview in an isolated Chromium profile
-npx hyperframes preview --browser-path /usr/bin/chromium --user-data-dir /tmp/hf-profile
+npx hyperframes@0.10.79 preview --browser-path /usr/bin/chromium --user-data-dir /tmp/hf-profile
 
 # Same plus a CDP endpoint on :9222 (attach DevTools / Playwright / etc.)
-npx hyperframes play --browser-path /usr/bin/chromium --user-data-dir /tmp/hf-profile --remote-debugging-port 9222
+npx hyperframes@0.10.79 play --browser-path /usr/bin/chromium --user-data-dir /tmp/hf-profile --remote-debugging-port 9222
 ```
 
 Validation runs before any server boots, so an invalid value exits cleanly without leaving a listening socket behind.
@@ -56,14 +56,14 @@ Validation runs before any server boots, so an invalid value exits cleanly witho
 > Render only after the user has reviewed in `preview` and approved. Don't auto-render when the checks pass.
 
 ```bash
-npx hyperframes render                                # standard MP4 from cwd
-npx hyperframes render ./my-video --output ./out.mp4  # render from outside the project dir
-npx hyperframes render --output final.mp4             # named output (no timestamp)
-npx hyperframes render -c compositions/intro.html -o intro.mp4  # render a specific sub-composition file
-npx hyperframes render --quality draft                # fast iteration
-npx hyperframes render --fps 60 --quality high        # final delivery
-npx hyperframes render --format webm                  # transparent WebM
-npx hyperframes render --docker                       # byte-identical
+npx hyperframes@0.10.79 render                                # standard MP4 from cwd
+npx hyperframes@0.10.79 render ./my-video --output ./out.mp4  # render from outside the project dir
+npx hyperframes@0.10.79 render --output final.mp4             # named output (no timestamp)
+npx hyperframes@0.10.79 render -c compositions/intro.html -o intro.mp4  # render a specific sub-composition file
+npx hyperframes@0.10.79 render --quality draft                # fast iteration
+npx hyperframes@0.10.79 render --fps 60 --quality high        # final delivery
+npx hyperframes@0.10.79 render --format webm                  # transparent WebM
+npx hyperframes@0.10.79 render --docker                       # byte-identical
 ```
 
 > Default `--output` is `renders/<project-name>_<YYYY-MM-DD>_<HH-MM-SS>.<ext>` — timestamped per render so successive runs don't clobber each other. Pass `--output` to get a stable name.
@@ -101,9 +101,9 @@ npx hyperframes render --docker                       # byte-identical
 ## publish
 
 ```bash
-npx hyperframes publish              # upload current project, return public URL
-npx hyperframes publish ./my-video   # specific project
-npx hyperframes publish --yes        # skip the confirmation prompt (scripts/CI)
+npx hyperframes@0.10.79 publish              # upload current project, return public URL
+npx hyperframes@0.10.79 publish ./my-video   # specific project
+npx hyperframes@0.10.79 publish --yes        # skip the confirmation prompt (scripts/CI)
 ```
 
 Uploads the project's source (HTML + assets) and returns a stable public URL that renders in the browser. Use this for sharing a draft for review before rendering MP4, or for embedding the composition elsewhere. Lint findings are surfaced before upload but do not block.

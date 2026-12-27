@@ -610,7 +610,7 @@ Cada ferramenta declara de quais skills da Camada 3 ela depende. O agente lê a 
 | Engine | Tipo | O Que Ela Faz |
 |--------|------|-------------|
 | **Remotion** | Local (Node.js) | Vídeo programático baseado em React — cenas de imagem animadas com spring, revelações de estatísticas, títulos de seção, cards-herói, legendas palavra a palavra no estilo TikTok, transições de cena (fade/slide/wipe/flip), Google Fonts, áudio com curvas de fade e a composição de avatar TalkingHead. **Quando nenhum provedor de geração de vídeo está configurado, o agente gera imagens paradas e o Remotion as transforma em vídeo totalmente animado.** |
-| **HyperFrames** | Local (Node.js ≥ 22) | Vídeo programático em HTML/CSS/GSAP — tipografia cinética, promos de produto, reels de lançamento, motion graphics sob medida, blocos de registry (gráficos de dados, overlays de granulação, transições com shader), fluxos de site em vídeo e animação de personagem com rig em SVG. Consumido via `npx hyperframes`; não precisa de checkout do monorepo. |
+| **HyperFrames** | Local (Node.js ≥ 22) | Vídeo programático em HTML/CSS/GSAP — tipografia cinética, promos de produto, reels de lançamento, motion graphics sob medida, blocos de registry (gráficos de dados, overlays de granulação, transições com shader), fluxos de site em vídeo e animação de personagem com rig em SVG. Consumido via `npx hyperframes@0.10.79`; não precisa de checkout do monorepo. |
 | **FFmpeg** | Local | Montagem central de vídeo, codificação, embutimento de legendas, muxagem de áudio, correção de cor |
 
 O runtime é escolhido na proposta (`render_runtime`) e travado por meio de `edit_decisions`. Trocas silenciosas entre runtimes são uma violação de governança — veja `skills/core/hyperframes.md`.

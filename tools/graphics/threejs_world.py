@@ -28,6 +28,7 @@ from tools.base_tool import (
     ToolStability,
     ToolTier,
 )
+from tools.video.hyperframes_compose import HYPERFRAMES_REGISTRY_URL, stage_gsap
 
 
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -645,7 +646,7 @@ class ThreeJSWorld(BaseTool):
             raise FileNotFoundError(f"Missing Three.js world templates: {', '.join(missing)}")
 
         workspace.mkdir(parents=True, exist_ok=True)
-        (workspace / "assets").mkdir(exist_ok=True)
+        stage_gsap(workspace)
         (workspace / "renders").mkdir(exist_ok=True)
 
         catalog_index: dict[str, Any] = {"version": "1.0", "catalogs": []}
@@ -705,9 +706,7 @@ class ThreeJSWorld(BaseTool):
         config_path.write_text(
             json.dumps(
                 {
-                    "registry": (
-                        "https://raw.githubusercontent.com/heygen-com/hyperframes/main/registry"
-                    ),
+                    "registry": HYPERFRAMES_REGISTRY_URL,
                     "paths": {
                         "blocks": "compositions",
                         "components": "compositions/components",

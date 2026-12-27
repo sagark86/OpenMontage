@@ -1370,10 +1370,10 @@ If Remotion is not installed, compositions fall back to FFmpeg Ken Burns pan-and
 ```bash
 node --version
 ffmpeg -version
-npx --yes hyperframes doctor
+npx --yes hyperframes@0.10.79 doctor
 ```
 
-The CLI is consumed as `npx hyperframes`. Do not use `npx @hyperframes/cli`; that package name is not the OpenMontage runtime path.
+The CLI is consumed as `npx hyperframes@0.10.79`. Do not use `npx @hyperframes/cli`; that package name is not the OpenMontage runtime path.
 
 #### What HyperFrames Renders
 

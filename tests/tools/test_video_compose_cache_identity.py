@@ -18,8 +18,8 @@ from lib.asset_cache import reset_default_asset_cache
 from tools.video.video_compose import VideoCompose
 
 # Derived from the source, not from the key list: every top-level input that
-# execute() reads, declared in input_schema or not. Neither field below
-# changes the result.
+# execute() reads, declared in input_schema or not. None of the fields
+# removed below changes the result.
 _SOURCE = Path(VideoCompose.__module__.replace(".", "/") + ".py")
 _READ = set(re.findall(
     r"""\binputs(?:\.get\(|\[)\s*["']([a-z_]+)["']""",
@@ -27,7 +27,7 @@ _READ = set(re.findall(
 ))
 _FIELDS = sorted(
     (_READ | set(VideoCompose.input_schema["properties"]))
-    - {"output_path", "remotion_timeout_ms"}
+    - {"output_path", "remotion_timeout_ms", "render_timeout_seconds"}
 )
 
 

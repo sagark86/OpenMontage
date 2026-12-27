@@ -14,7 +14,7 @@ skills:
 - `.agents/skills/hyperframes-creative/` — non-animation creative direction: palette, type, narration, beat planning
 - `.agents/skills/hyperframes-media/` — TTS/BGM/SFX/transcription/captions/background-removal
 - `.agents/skills/hyperframes-animation/` — all motion knowledge (rules, blueprints, transitions, runtime adapters)
-- `.agents/skills/hyperframes-cli/` — init, add, lint, validate, inspect, snapshot, preview, render, benchmark, lambda, doctor (0.7+)
+- `.agents/skills/hyperframes-cli/` — init, add, lint, check, snapshot, preview, render, benchmark, lambda, doctor
 - `.agents/skills/hyperframes-registry/` — `hyperframes add` + block wiring
 - `.agents/skills/website-to-video/` — capture-to-video workflow (renamed from website-to-video in 0.7)
 - `.agents/skills/music-to-video/` — beat-synced music-driven video using `hyperframes beats`
@@ -23,6 +23,18 @@ skills:
 - `.agents/skills/remotion-to-hyperframes/` — migration ONLY when user explicitly asks to port a Remotion source
 
 This file teaches the bridge between the two.
+
+### Pinned version
+
+OpenMontage runs one tested HyperFrames release: **0.10.79**. The pin is
+`HYPERFRAMES_VERSION` in `tools/video/hyperframes_compose.py`. Upstream releases
+almost daily, so always run `npx hyperframes@0.10.79 <command>`. A bare
+`npx hyperframes` fetches the newest release and may render differently.
+
+The vendored Layer 3 skills came from v0.7.17. Their commands were updated for
+0.10.79; their creative guidance was not rewritten. If a skill and
+`npx hyperframes@0.10.79 <command> --help` disagree, trust `--help`. See
+`.agents/skills/hyperframes/PROVENANCE.md` before updating either one.
 
 ---
 
@@ -44,7 +56,7 @@ logged in `decision_log`. Silent runtime swaps are a contract violation.
 | Scenario | Prefer | Why |
 |----------|--------|-----|
 | Existing explainer, React scene component stack (text_card, stat_card, chart scenes, caption overlay, TalkingHead, CinematicRenderer) | **Remotion** | These compositions already exist in `remotion-composer/`. Reusing them is free; replicating them in HTML is not. |
-| Word-level caption burn / karaoke captions | **Remotion** | `remotion_caption_burn` is Remotion-specific and is NOT at parity on HyperFrames day 1. |
+| Word-level caption burn / karaoke captions | **Remotion** for automatic burn from a transcript; either for hand-authored work | `remotion_caption_burn` takes word timings and burns them in one step, and HyperFrames has no equivalent tool here. A hand-authored HyperFrames composition can animate captions word by word, and the registry has `caption-*` components (for example `caption-pill-karaoke`). |
 | Avatar / lip-sync presenter | **Remotion** | `TalkingHead` composition lives in Remotion. No HyperFrames equivalent yet. |
 | Kinetic typography, heavy text motion, GSAP-native animation | **HyperFrames** | HTML/GSAP is the natural medium. Expressing this as Remotion `interpolate()` calls is slow and fragile. |
 | Product promo / launch reel / marketing title card | **HyperFrames** | CSS/GSAP composition grammar matches how designers already think about these. Templates (`kinetic-type`, `product-promo`, `swiss-grid`) give a strong starting point. |
@@ -77,7 +89,7 @@ If the brief's `delivery_promise.motion_required` is `true` (sci-fi trailer,
 cinematic teaser, hype edit, any brief whose promise depends on real motion),
 then the runtime chosen at proposal is a **commitment**, not a hint. Compose
 MUST NOT downgrade to FFmpeg Ken Burns. If the chosen runtime fails (Remotion
-not installed, `npx hyperframes doctor` reports a blocker), surface the blocker
+not installed, `npx hyperframes@0.10.79 doctor` reports a blocker), surface the blocker
 per `AGENT_GUIDE.md` > "Escalate Blockers Explicitly" and wait for user
 approval before switching runtime.
 
@@ -88,7 +100,7 @@ approval before switching runtime.
 Do **not** attempt to port these to HyperFrames on day 1. They require
 dedicated parity work:
 
-- `remotion_caption_burn` (word-by-word burned captions)
+- `remotion_caption_burn` (automatic word-by-word burn from a transcript)
 - `TalkingHead` composition (avatar/lip-sync presenter)
 - Existing documentary-montage end-tag overlay stack (relies on specific
   Remotion components)
@@ -135,7 +147,7 @@ gitignored with the rest of the production workspace.
 
 - HyperFrames resolves `data-composition-src`, `src=`, and registry blocks
   relative to the project root. A shared workspace breaks this.
-- `npx hyperframes lint | validate | render` all operate on a project
+- `npx hyperframes@0.10.79 lint | check | render` all operate on a project
   directory. They don't take an abstract composition ID the way Remotion does.
 - Assets live next to the HTML that references them, matching the
   `website-to-video` reference workflow.
@@ -220,12 +232,12 @@ At preflight, the provider menu reports HyperFrames availability. The
 
 Floor requirements (all must hold for `runtime_available: true`):
 
-- Node.js major version ≥ 22
+- Node.js ≥ 22.19 (the preflight reads only the major version; `doctor` reports an older 22.x)
 - `ffmpeg` binary on PATH
 - `npx` on PATH (bundled with Node.js)
-- `npx hyperframes doctor` exits 0, OR a lightweight equivalent check passes
+- `npx hyperframes@0.10.79 doctor` exits 0, OR a lightweight equivalent check passes
 
-`bun` is NOT required — HyperFrames is consumable via `npx hyperframes` (published npm package name is `hyperframes`; the monorepo-internal `@hyperframes/cli` name is NOT on the public npm registry and returns 404).
+`bun` is NOT required — HyperFrames is consumable via `npx hyperframes@0.10.79` (published npm package name is `hyperframes`; the monorepo-internal `@hyperframes/cli` name is NOT on the public npm registry and returns 404).
 
 When `runtime_available: false`, preflight must surface the reason and the
 install instructions. Per `AGENT_GUIDE.md` Setup Offer Protocol, group the
@@ -242,23 +254,44 @@ fix by effort:
 HyperFrames ships a real validation stack. Run **all** of these before
 declaring a render complete:
 
-1. **`npx hyperframes lint`** — static contract checks (duplicate ids,
+1. **`npx hyperframes@0.10.79 lint`** — static contract checks (duplicate ids,
    overlapping tracks, missing `data-composition-id`, unregistered timelines).
    MUST pass before render.
-2. **`npx hyperframes validate`** — browser-based runtime checks: seeks into
-   the paused composition, screenshots, samples pixels, computes WCAG
-   contrast ratios, verifies `window.__timelines` registration and
-   `class="clip"` on timed elements. MUST pass before render (contrast can
-   be deferred with `--no-contrast` during iteration, but not for final).
-3. **`npx hyperframes render --quality standard`** — produces the MP4.
+2. **`npx hyperframes@0.10.79 check`** — the browser gate. Repeats lint, then seeks
+   through the paused composition and audits runtime errors, layout, motion and
+   WCAG contrast. MUST pass before render (contrast can be deferred with
+   `--no-contrast` during iteration, but not for final). `check` replaced
+   `validate` and `inspect`, which are deprecated.
+3. **`npx hyperframes@0.10.79 render --quality standard`** — produces the MP4.
 4. **Post-render final review** — probe with ffprobe, sample frames,
    transcribe audio, compare to script. Same contract as the Remotion path.
    See `final_review.schema.json`.
 
-If lint or validate fails, do **not** render. Fix the composition and re-run.
+`hyperframes_compose` runs these gates itself. `render_existing` (hand-authored
+workspaces) runs `check`. `render` (generated workspaces) still runs `lint` and
+the older `validate`, which this pinned release supports.
+
+If lint or check fails, do **not** render. Fix the composition and re-run.
 Silent render from a failing composition is a contract violation — the whole
-point of HyperFrames is that validate catches issues that FFmpeg or Remotion
+point of HyperFrames is that check catches issues that FFmpeg or Remotion
 cannot.
+
+---
+
+### Render time limit
+
+A render stops after 30 minutes, or after 0.4 seconds per output frame when that
+is longer. At 30 fps that is 12 seconds of rendering per second of video, so a
+10-minute video gets 2 hours. As a reference, a 14-second 1080x1920 test took 52
+seconds on 2 CPU cores. Pass `render_timeout_seconds` to `video_compose` or
+`hyperframes_compose` to set the limit yourself. If your shell tool has a shorter
+limit of its own, run long renders in the background.
+
+### GSAP is bundled
+
+Generated workspaces load GSAP from `assets/gsap.min.js`, copied from
+`tools/video/assets/`, so they do not need a CDN. In a hand-authored workspace,
+copy that file in too instead of linking a CDN.
 
 ---
 
@@ -372,7 +405,7 @@ HyperFrames renders with 640×360 Pexels sources.
 ### Always preview-scrub footage-forward scenes before render
 
 60-minute renders are expensive. Before committing to a full render,
-open the Launch preview panel (or `npx hyperframes preview`) and scrub
+open the Launch preview panel (or `npx hyperframes@0.10.79 preview`) and scrub
 to at least one scene per chapter where b-roll should dominate. The
 tiny-video bug — and similar layout issues like "lower-third text sits
 off-screen at 1080p" — are 2-second visual checks at preview time and

@@ -8,7 +8,7 @@ Read `skills/creative/ink-theater.md` (the metaphor method, color grammar, mined
 - Use the **Ink Theater** engine (`ink-theater/ink-theater.js`): variable-width ink strokes, seek-safe boil, closed-form spring eases, FABRIK IK, the contraption grammar.
 - For a **character that walks / dances / waves / jumps**, use the **Ink Puppet** mocap system: `InkPuppet.create(...)` → `p.drawIn(tl, ...)` for the self-drawing reveal → `InkPuppet.choreograph(tl, p, [{clip:'wave'},{clip:'twist'},{clip:'walk'},...])`. Clip names come from `ink-theater/mocap/catalog.json` (12 CMU-sourced moves). **Never hand-tune motion** — add moves with `node ink-theater/mocap/add-motion.mjs <name> <cmu-id> …` (free CMU mocap has walk/run/dance/…).
 - Captions = **HTML overlay `<div>`s** (HyperFrames does not apply webfonts to SVG `<text>`).
-- Validate with `npx hyperframes lint` + `snapshot` (eyeball the contact sheet), then render.
+- Validate with `npx hyperframes@0.10.79 lint` + `snapshot` (eyeball the contact sheet), then render.
 
 In OpenMontage this runs on the `animation` pipeline (illustration) or `character-animation` pipeline (mocap puppet) — it is a style + engine, not a separate pipeline.
 

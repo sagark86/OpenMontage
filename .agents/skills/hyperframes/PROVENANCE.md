@@ -8,6 +8,31 @@ The 12 HyperFrames-family skills under `.agents/skills/` are vendored from the u
 - **Vendor date**: 2026-06-27
 - **Vendored by**: re-vendor on branch `chore/version-bumps-and-hf-resync`
 
+## Local changes since vendoring (2026-12-27)
+
+OpenMontage pins the CLI at **0.10.79** (`HYPERFRAMES_VERSION` in
+`tools/video/hyperframes_compose.py`). These edits bring the 0.7.17 skills in
+line with it. A re-vendor overwrites them, so apply them again:
+
+- Every `npx hyperframes` command names the pinned version.
+- `validate` and `inspect` commands became `check`.
+- `init` commands pass `--skip-skills`.
+- `hyperframes/SKILL.md` and `hyperframes-cli/SKILL.md` carry OpenMontage notes.
+
+The creative and animation guidance is still the 0.7.17 text.
+
+**Why the skills were not replaced with the 0.10.79 set:** upstream merged
+`hyperframes-core`, `-creative`, `-media`, `-animation`, `motion-graphics`,
+`music-to-video` and `website-to-video` into fewer skills. The new ones run the
+CLI through their own launcher, which picks the newest compatible release unless
+told otherwise, tell agents to send usage notes to HyperFrames, and expect a stop
+at the Studio preview. That conflicts with the pin and with OpenMontage's
+pipelines. Adopting them needs its own change.
+
+**To move the pin:** change `HYPERFRAMES_VERSION`, replace the old version in the
+docs (`tests/contracts/test_hyperframes_pin.py` lists any left behind), then run
+`HYPERFRAMES_QA=1 HYPERFRAMES_QA_RENDER=1 pytest tests/qa/test_09_hyperframes_compose.py`.
+
 ## What's vendored
 
 **Re-vendored from prior 0.4.2-era copies (renamed/restructured upstream):**
